@@ -1,0 +1,16 @@
+[Unit]
+Description=minimal-ssh-lan telegram bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nix
+WorkingDirectory=/opt/sshbot
+EnvironmentFile=/opt/sshbot/.env
+ExecStart=/opt/sshbot/venv/bin/python /opt/sshbot/bot.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
