@@ -492,8 +492,14 @@ async def _post_init(app: Application) -> None:
 
 
 async def _shutdown(app: Application) -> None:
-    await app.bot_data["shell"].close()
-    await app.bot_data["session"].stop()
+    # Bootstrap can fail (for example, with an invalid Telegram token) before
+    # _post_init creates these objects. Keep shutdown safe in that case.
+    shell = app.bot_data.get("shell")
+    session = app.bot_data.get("session")
+    if shell is not None:
+        await shell.close()
+    if session is not None:
+        await session.stop()
 
 
 async def on_error(update: object, ctx: ContextTypes.DEFAULT_TYPE) -> None:
